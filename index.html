@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0E11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FOREX META" />
+  <title>FOREX META — Panel Financiero</title>
+  <link rel="manifest" id="pwa-manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0B0E11;
+      color: #EAECEF;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .binance-card {
+      background-color: #181A20;
+      border: 1px solid #2B3139;
+    }
+    .binance-input {
+      background-color: #0B0E11;
+      border: 1px solid #2B3139;
+      color: #EAECEF;
+    }
+    .binance-input:focus {
+      outline: none;
+      border-color: #FCD535;
+    }
+    .btn-gold {
+      background-color: #FCD535;
+      color: #0B0E11;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-gold:hover {
+      background-color: #F0B90B;
+    }
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+    .text-up { color: #0ECB81; }
+    .bg-up { background-color: rgba(14, 203, 129, 0.12); }
+    .text-down { color: #F6465D; }
+    .bg-down { background-color: rgba(246, 70, 93, 0.12); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0B0E11; }
+    ::-webkit-scrollbar-thumb { background: #2B3139; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#181A20]/95 backdrop-blur border-b border-[#2B3139] px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-[#FCD535] flex items-center justify-center text-[#0B0E11] font-extrabold text-lg shadow">
+          FM
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base text-white">FOREX META</span>
+            <span id="role-badge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#FCD535]/20 text-[#FCD535] border border-[#FCD535]/40">
+              Equipo de FOREX META
+            </span>
+          </div>
+          <p class="text-[11px] text-[#848E9C]" id="header-subtitle">Gestión & Proyección de Capital</p>
+        </div>
+      </div>
+
+      <div id="user-controls" class="hidden items-center gap-2">
+        <span id="user-email-display" class="hidden sm:inline text-xs text-[#848E9C] max-w-[160px] truncate"></span>
+        <button id="btn-logout" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#2B3139] hover:bg-[#363C45] text-[#EAECEF] transition">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- LOADING STATE -->
+    <div id="view-loading" class="flex flex-col items-center justify-center py-24">
+      <div class="w-10 h-10 border-4 border-[#2B3139] border-t-[#FCD535] rounded-full animate-spin mb-4"></div>
+      <p class="text-sm text-[#848E9C]">Conectando con FOREX META...</p>
+    </div>
+
+    <!-- AUTH VIEW -->
+    <section id="view-auth" class="hidden max-w-md mx-auto mt-6">
+      <div class="binance-card rounded-2xl p-6 shadow-2xl">
+        <div class="mb-6">
+          <h1 id="auth-title" class="text-2xl font-bold text-white mb-1">Iniciar Sesión</h1>
+          <p id="auth-desc" class="text-xs text-[#848E9C]">Accede al panel oficial de Equipo de FOREX META</p>
+        </div>
+
+        <div id="auth-alert" class="hidden mb-4 p-3 rounded-lg text-xs font-medium bg-down text-down border border-[#F6465D]/30"></div>
+
+        <form id="auth-form" class="space-y-4">
+          <div id="field-name" class="hidden">
+            <label class="block text-xs font-medium text-[#848E9C] mb-1.5">Nombre o Alias</label>
+            <input type="text" id="input-name" placeholder="Ej. Trader Principal" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#848E9C] mb-1.5">Correo Electrónico</label>
+            <input type="email" id="input-email" required placeholder="usuario@forexmeta.com" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#848E9C] mb-1.5">Contraseña</label>
+            <input type="password" id="input-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <button type="submit" id="btn-auth-submit" class="btn-gold w-full py-3 rounded-xl text-sm shadow-lg">
+            Entrar al Panel
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-[#2B3139] text-center">
+          <p class="text-xs text-[#848E9C]">
+            <span id="auth-toggle-text">¿Aún no tienes cuenta?</span>
+            <button type="button" id="btn-toggle-auth" class="text-[#FCD535] font-semibold hover:underline ml-1">
+              Crear Cuenta
+            </button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="hidden space-y-6">
+
+      <!-- BALANCE SUMMARY CARD -->
+      <div class="binance-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-medium text-[#848E9C]">Balance Estimado Total (USDT)</span>
+              <span id="pnl-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-up text-up">+0.00%</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="display-balance" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">$0.00</span>
+              <span class="text-xs font-semibold text-[#848E9C]">USDT</span>
+            </div>
+            <p class="text-xs text-[#848E9C] mt-1">
+              Capital Inicial: <span id="display-initial" class="text-[#EAECEF] font-semibold">$0.00</span> ·
+              Beneficio Neto: <span id="display-profit" class="text-up font-semibold">+$0.00</span>
+            </p>
+          </div>
+
+          <!-- ACCIONES PARA USUARIOS ESTÁNDAR (DEPÓSITO / RETIRO) -->
+          <div id="user-action-buttons" class="hidden flex-wrap gap-2">
+            <button id="btn-open-deposit" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
+              <span>↓ Depósito</span>
+            </button>
+            <button id="btn-open-withdraw" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#2B3139] hover:bg-[#363C45] text-white border border-[#FCD535]/30 transition flex items-center gap-1.5">
+              <span>↑ Retiro (Cada 24h)</span>
+            </button>
+            <button id="btn-save-sim-user" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#1E2329] hover:bg-[#2B3139] text-[#EAECEF] border border-[#2B3139] transition">
+              Guardar Proyección
+            </button>
+          </div>
+
+          <!-- ACCIONES PARA ADMINISTRADOR -->
+          <div id="admin-action-buttons" class="hidden flex-wrap gap-2">
+            <button id="btn-open-modal-tx" class="btn-gold px-4 py-2.5 rounded-xl text-xs">
+              + Registrar Movimiento
+            </button>
+            <button id="btn-save-sim-admin" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#2B3139] hover:bg-[#363C45] text-white transition">
+              Guardar Proyección
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL (SOLO EQUIPO DE FOREX META) -->
+      <div id="admin-panel" class="hidden space-y-6">
+
+        <!-- CONFIGURACIÓN DE CUENTA DE DEPÓSITO (ADMIN) -->
+        <div class="binance-card rounded-2xl p-5 border-[#FCD535]/40">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#FCD535] flex items-center gap-2">
+                <span>🏦 Cuenta Oficial para Depósitos (Visible para Usuarios)</span>
+              </h2>
+              <p class="text-xs text-[#848E9C]">Configura aquí la dirección de billetera, red o cuenta bancaria donde depositarán los clientes</p>
+            </div>
+          </div>
+          <form id="admin-deposit-config-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+            <div>
+              <label class="block text-[11px] text-[#848E9C] mb-1">Método / Red (Ej. USDT TRC20, Binance Pay, Banco)</label>
+              <input type="text" id="cfg-deposit-method" required placeholder="Ej. USDT (Red TRC20)" class="binance-input w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#848E9C] mb-1">Dirección de Billetera / N° de Cuenta</label>
+              <input type="text" id="cfg-deposit-address" required placeholder="Ej. TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE" class="binance-input w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#848E9C] mb-1">Titular / Instrucciones adicionales</label>
+              <div class="flex gap-2">
+                <input type="text" id="cfg-deposit-note" placeholder="Mínimo $50 USDT" class="binance-input w-full rounded-xl px-3 py-2 text-xs" />
+                <button type="submit" class="btn-gold px-4 py-2 rounded-xl text-xs whitespace-nowrap">Guardar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- TABLA DE USUARIOS Y CUENTAS DE RETIRO -->
+        <div class="binance-card rounded-2xl p-5 border-[#FCD535]/40">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-[#FCD535] flex items-center gap-2">
+                <span>⚡ Panel Administrativo — Equipo de FOREX META</span>
+              </h2>
+              <p class="text-xs text-[#848E9C]">Control maestro de cuentas, saldos y cuentas de retiro registradas</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#FCD535]/15 text-[#FCD535] font-semibold" id="admin-users-count">
+              0 usuarios
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#2B3139] text-[11px] uppercase text-[#848E9C]">
+                  <th class="py-2.5 px-2">Usuario / Correo</th>
+                  <th class="py-2.5 px-2">Rol</th>
+                  <th class="py-2.5 px-2">Cuenta de Retiro Registrada</th>
+                  <th class="py-2.5 px-2 text-right">Capital Inicial</th>
+                  <th class="py-2.5 px-2 text-right">Saldo Actual</th>
+                  <th class="py-2.5 px-2 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table" class="divide-y divide-[#2B3139] text-xs">
+                <tr>
+                  <td colspan="6" class="py-4 text-center text-[#848E9C]">Cargando cuentas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SOLICITUDES DE DEPÓSITO Y RETIRO PENDIENTES -->
+        <div class="binance-card rounded-2xl p-5 border-[#FCD535]/40">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">📋 Solicitudes de Depósito y Retiro de Usuarios</h2>
+              <p class="text-xs text-[#848E9C]">Revisa los comprobantes reportados y las solicitudes de retiro diario cada 24 horas</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#2B3139] text-[#EAECEF] font-semibold" id="admin-requests-count">
+              0 solicitudes
+            </span>
+          </div>
+          <div id="admin-requests-list" class="divide-y divide-[#2B3139] text-xs">
+            <p class="py-4 text-center text-[#848E9C]">No hay solicitudes registradas aún.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CHART & SIMULATOR GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- CHART -->
+        <div class="binance-card rounded-2xl p-5 lg:col-span-2 flex flex-col">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Curva de Crecimiento Diario (15% Diario)</h3>
+              <p class="text-xs text-[#FCD535] font-semibold mt-0.5">
+                🚀 A partir de $50 dólares ganas un 15% diario sobre tu capital
+              </p>
+            </div>
+            <span id="sim-final-badge" class="text-xs font-bold text-up bg-up px-2.5 py-1 rounded-lg">
+              Meta: $0.00
+            </span>
+          </div>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="growthChart"></canvas>
+          </div>
+          <p class="text-[11px] text-[#848E9C] mt-3 pt-2 border-t border-[#2B3139]">
+            * Proyección calculada con rendimiento del <span class="text-up font-semibold">15% diario</span> aplicable a inversiones desde <span class="text-white font-semibold">$50.00 USDT</span> en adelante. Retiros habilitados cada 24 horas.
+          </p>
+        </div>
+
+        <!-- SIMULATOR CONTROLS -->
+        <div class="binance-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Calculadora de Ganancias</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-up text-up">15% DIARIO</span>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#848E9C]">Inversión Base (Mín. $50)</span>
+              <span id="lbl-sim-capital" class="font-bold text-white">$50</span>
+            </div>
+            <input type="range" id="range-capital" min="50" max="50000" step="50" value="50" class="w-full accent-[#FCD535]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#848E9C]">Rendimiento Diario (%)</span>
+              <span id="lbl-sim-rate" class="font-bold text-up">15%</span>
+            </div>
+            <input type="range" id="range-rate" min="15" max="15" step="1" value="15" class="w-full accent-[#FCD535]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#848E9C]">Días de Inversión</span>
+              <span id="lbl-sim-steps" class="font-bold text-white">10 días</span>
+            </div>
+            <input type="range" id="range-steps" min="1" max="30" step="1" value="10" class="w-full accent-[#FCD535]" />
+          </div>
+
+          <div class="pt-3 border-t border-[#2B3139] space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[#848E9C]">Ganancia cada 24h (15%):</span>
+              <span id="sim-daily-val" class="font-bold text-up">+$7.50</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#848E9C]">Ganancia Acumulada:</span>
+              <span id="sim-profit-val" class="font-bold text-up">+$0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#848E9C]">Balance Total Estimado:</span>
+              <span id="sim-total-val" class="font-bold text-[#FCD535]">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS HISTORY -->
+      <div class="binance-card rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-white">Historial de Depósitos, Retiros y Operaciones</h3>
+          <span class="text-xs text-[#848E9C]" id="tx-count">0 registros</span>
+        </div>
+        <div id="tx-list" class="divide-y divide-[#2B3139] text-xs">
+          <p class="py-6 text-center text-[#848E9C]">No hay movimientos registrados todavía.</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL DEPÓSITO (USUARIO NO ADMIN) -->
+  <div id="modal-deposit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="binance-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Realizar Depósito</h3>
+        <button id="btn-close-deposit" class="text-[#848E9C] hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#0B0E11] border border-[#FCD535]/40 mb-4 space-y-2">
+        <p class="text-[11px] uppercase font-bold text-[#FCD535]">Cuenta Oficial Asignada por Equipo de FOREX META</p>
+        <div class="text-xs space-y-1">
+          <p class="text-[#848E9C]">Método / Red: <span id="view-deposit-method" class="text-white font-semibold">Cargando...</span></p>
+          <div class="flex items-center justify-between gap-2 bg-[#181A20] p-2 rounded-lg border border-[#2B3139]">
+            <span id="view-deposit-address" class="text-xs font-mono text-[#FCD535] break-all">Sin configurar</span>
+            <button type="button" id="btn-copy-address" class="text-[11px] px-2.5 py-1 rounded bg-[#2B3139] hover:bg-[#363C45] text-white font-semibold shrink-0">
+              Copiar
+            </button>
+          </div>
+          <p class="text-[11px] text-[#848E9C]" id="view-deposit-note"></p>
+        </div>
+      </div>
+
+      <form id="user-deposit-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Monto Depositado (Mínimo $50 USDT)</label>
+          <input type="number" id="user-dep-amount" step="0.01" min="50" required placeholder="50.00" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Referencia / Hash de Transacción</label>
+          <input type="text" id="user-dep-ref" required placeholder="Pega el ID o referencia del pago" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm">Notificar Depósito</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RETIRO (USUARIO NO ADMIN - CADA 24 HORAS) -->
+  <div id="modal-withdraw" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="binance-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Retiros Diarios (Cada 24 Horas)</h3>
+        <button id="btn-close-withdraw" class="text-[#848E9C] hover:text-white text-lg">✕</button>
+      </div>
+
+      <!-- REGISTRO / EDICIÓN DE CUENTA DE RETIRO -->
+      <form id="user-withdraw-account-form" class="p-3.5 rounded-xl bg-[#0B0E11] border border-[#2B3139] mb-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-[#FCD535]">Tu Cuenta de Retiro Registrada</p>
+          <span class="text-[10px] text-[#848E9C]">Pagos cada 24h</span>
+        </div>
+        <div>
+          <label class="block text-[11px] text-[#848E9C] mb-1">Red / Banco / Método de Retiro</label>
+          <input type="text" id="user-wd-method" required placeholder="Ej. USDT TRC20 / Binance Pay / Banco" class="binance-input w-full rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-[#848E9C] mb-1">Dirección de Billetera o Número de Cuenta</label>
+          <input type="text" id="user-wd-account" required placeholder="Ingresa tu dirección o cuenta destino" class="binance-input w-full rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#2B3139] hover:bg-[#363C45] text-white transition">
+          Guardar / Actualizar Cuenta de Retiro
+        </button>
+      </form>
+
+      <!-- SOLICITAR RETIRO DIARIO -->
+      <form id="user-withdraw-request-form" class="space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#848E9C]">Saldo Disponible:</span>
+          <span id="wd-available-balance" class="font-bold text-up">$0.00 USDT</span>
+        </div>
+        <div id="wd-cooldown-notice" class="hidden p-2.5 rounded-lg bg-down text-down text-[11px] border border-[#F6465D]/30"></div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Monto a Retirar (USDT)</label>
+          <input type="number" id="user-wd-amount" step="0.01" min="1" required placeholder="15.00" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" id="btn-submit-withdraw" class="btn-gold w-full py-3 rounded-xl text-sm">
+          Solicitar Retiro Diario
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO MOVIMIENTO (ADMIN) -->
+  <div id="modal-tx" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="binance-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Registrar Movimiento</h3>
+        <button id="btn-close-modal-tx" class="text-[#848E9C] hover:text-white text-lg">✕</button>
+      </div>
+      <form id="tx-form" class="space-y-4">
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Tipo de Operación</label>
+          <select id="tx-type" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="profit">Ganancia Operativa (+)</option>
+            <option value="deposit">Depósito de Capital (+)</option>
+            <option value="loss">Pérdida Operativa (-)</option>
+            <option value="withdraw">Retiro (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Monto (USDT)</label>
+          <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="100.00" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Nota o Par (Ej. EUR/USD, XAU/USD)</label>
+          <input type="text" id="tx-note" placeholder="Operación sesión Londres" class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm">Guardar Movimiento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR SALDO (ADMIN) -->
+  <div id="modal-admin-edit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="binance-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#FCD535]">Editar Cuenta (Equipo de FOREX META)</h3>
+        <button id="btn-close-admin-edit" class="text-[#848E9C] hover:text-white text-lg">✕</button>
+      </div>
+      <form id="admin-edit-form" class="space-y-4">
+        <input type="hidden" id="edit-user-uid" />
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Usuario</label>
+          <p id="edit-user-label" class="text-sm font-semibold text-white"></p>
+        </div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Capital Inicial (USDT)</label>
+          <input type="number" id="edit-initial-balance" step="0.01" required class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#848E9C] mb-1">Saldo Actual (USDT)</label>
+          <input type="number" id="edit-current-balance" step="0.01" required class="binance-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm">Actualizar Saldos</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-xs font-semibold bg-[#2B3139] text-white border border-[#FCD535]/50 shadow-xl"></div>
+
+  <!-- PWA MANIFEST DINÁMICO -->
+  <script>
+    const manifest = {
+      name: "FOREX META",
+      short_name: "FOREX META",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0B0E11",
+      theme_color: "#0B0E11",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23FCD535'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' font-size='82' fill='%230B0E11'%3EFM%3C/text%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+  </script>
+
+  <!-- FIREBASE & APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // Configuración oficial del proyecto Firebase: forex-meta
+    window.__firebase_config = {
+      apiKey: "AIzaSyBh2jNBIWWw1ejRXtHHtBRu0bJWV98P_Bk",
+      authDomain: "forex-meta.firebaseapp.com",
+      projectId: "forex-meta",
+      storageBucket: "forex-meta.firebasestorage.app",
+      messagingSenderId: "277756604611",
+      appId: "1:277756604611:web:5cbd5ee0ca9ddcc1897276",
+      measurementId: "G-58P560HMHN"
+    };
+
+    const app = initializeApp(window.__firebase_config);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isRegisterMode = false;
+    let currentUser = null;
+    let userData = null;
+    let systemConfig = {
+      depositMethod: "USDT (Red TRC20)",
+      depositAddress: "Configurar cuenta en Panel Administrativo",
+      depositNote: "Inversión mínima desde $50.00 USDT — Rendimiento 15% diario"
+    };
+    let chartInstance = null;
+    let unsubscribeUser = null;
+    let unsubscribeConfig = null;
+
+    // UI Elements
+    const viewLoading = document.getElementById('view-loading');
+    const viewAuth = document.getElementById('view-auth');
+    const viewDashboard = document.getElementById('view-dashboard');
+    const userControls = document.getElementById('user-controls');
+    const roleBadge = document.getElementById('role-badge');
+    const adminPanel = document.getElementById('admin-panel');
+    const userActionButtons = document.getElementById('user-action-buttons');
+    const adminActionButtons = document.getElementById('admin-action-buttons');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function formatUSD(val) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(val) || 0);
+    }
+
+    // Toggle Login / Register
+    document.getElementById('btn-toggle-auth').addEventListener('click', () => {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('auth-title').textContent = isRegisterMode ? 'Crear Cuenta' : 'Iniciar Sesión';
+      document.getElementById('auth-desc').textContent = isRegisterMode
+        ? 'Regístrate en el ecosistema de Equipo de FOREX META'
+        : 'Accede al panel oficial de Equipo de FOREX META';
+      document.getElementById('btn-auth-submit').textContent = isRegisterMode ? 'Registrarme Ahora' : 'Entrar al Panel';
+      document.getElementById('auth-toggle-text').textContent = isRegisterMode ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?';
+      document.getElementById('btn-toggle-auth').textContent = isRegisterMode ? 'Iniciar Sesión' : 'Crear Cuenta';
+      document.getElementById('field-name').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('auth-alert').classList.add('hidden');
+    });
+
+    // Submit Auth Form
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('input-email').value.trim();
+      const password = document.getElementById('input-password').value;
+      const name = document.getElementById('input-name').value.trim() || email.split('@')[0];
+      const alertBox = document.getElementById('auth-alert');
+      const submitBtn = document.getElementById('btn-auth-submit');
+
+      alertBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Procesando...';
+
+      try {
+        if (isRegisterMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const metaRef = doc(db, 'system', 'config');
+          const metaSnap = await getDoc(metaRef);
+          let assignedRole = 'user';
+          let displayName = name;
+
+          if (!metaSnap.exists() || !metaSnap.data().adminUid) {
+            assignedRole = 'admin';
+            displayName = 'Equipo de FOREX META';
+            await setDoc(metaRef, {
+              adminUid: cred.user.uid,
+              adminLabel: 'Equipo de FOREX META',
+              depositMethod: systemConfig.depositMethod,
+              depositAddress: systemConfig.depositAddress,
+              depositNote: systemConfig.depositNote,
+              createdAt: serverTimestamp()
+            }, { merge: true });
+          }
+
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            uid: cred.user.uid,
+            email: email,
+            name: displayName,
+            role: assignedRole,
+            initialBalance: assignedRole === 'admin' ? 1000 : 0,
+            currentBalance: assignedRole === 'admin' ? 1000 : 0,
+            simCapital: 50,
+            simRate: 15,
+            simSteps: 10,
+            withdrawMethod: '',
+            withdrawAccount: '',
+            lastWithdrawAt: 0,
+            transactions: [],
+            createdAt: serverTimestamp()
+          });
+          showToast('¡Cuenta creada con éxito!');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        let msg = err.message;
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          msg = 'Correo o contraseña incorrectos.';
+        } else if (err.code === 'auth/email-already-in-use') {
+          msg = 'Este correo ya está registrado. Inicia sesión.';
+        } else if (err.code === 'auth/unauthorized-domain') {
+          msg = 'Dominio no autorizado en Firebase. Agrégalo en Authentication > Dominios autorizados.';
+        }
+        alertBox.textContent = msg;
+        alertBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isRegisterMode ? 'Registrarme Ahora' : 'Entrar al Panel';
+      }
+    });
+
+    // Logout
+    document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+
+    // Auth State Observer
+    onAuthStateChanged(auth, async (user) => {
+      viewLoading.classList.add('hidden');
+      if (unsubscribeUser) { unsubscribeUser(); unsubscribeUser = null; }
+      if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
+
+      if (!user) {
+        currentUser = null;
+        userData = null;
+        viewDashboard.classList.add('hidden');
+        userControls.classList.add('hidden');
+        roleBadge.classList.add('hidden');
+        adminPanel.classList.add('hidden');
+        userActionButtons.classList.add('hidden');
+        adminActionButtons.classList.add('hidden');
+        viewAuth.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = user;
+      viewAuth.classList.add('hidden');
+      viewDashboard.classList.remove('hidden');
+      userControls.classList.remove('hidden');
+      userControls.classList.add('flex');
+      document.getElementById('user-email-display').textContent = user.email;
+
+      // Escuchar configuración global (cuenta de depósito del administrador)
+      const metaRef = doc(db, 'system', 'config');
+      unsubscribeConfig = onSnapshot(metaRef, (cfgSnap) => {
+        if (cfgSnap.exists()) {
+          const d = cfgSnap.data();
+          systemConfig = {
+            depositMethod: d.depositMethod || systemConfig.depositMethod,
+            depositAddress: d.depositAddress || systemConfig.depositAddress,
+            depositNote: d.depositNote || systemConfig.depositNote
+          };
+          document.getElementById('view-deposit-method').textContent = systemConfig.depositMethod;
+          document.getElementById('view-deposit-address').textContent = systemConfig.depositAddress;
+          document.getElementById('view-deposit-note').textContent = systemConfig.depositNote;
+
+          const cfgMethodInput = document.getElementById('cfg-deposit-method');
+          const cfgAddrInput = document.getElementById('cfg-deposit-address');
+          const cfgNoteInput = document.getElementById('cfg-deposit-note');
+          if (cfgMethodInput && document.activeElement !== cfgMethodInput) cfgMethodInput.value = systemConfig.depositMethod;
+          if (cfgAddrInput && document.activeElement !== cfgAddrInput) cfgAddrInput.value = systemConfig.depositAddress;
+          if (cfgNoteInput && document.activeElement !== cfgNoteInput) cfgNoteInput.value = systemConfig.depositNote;
+        }
+      });
+
+      const userRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(userRef);
+
+      if (!snap.exists()) {
+        const metaSnap = await getDoc(metaRef);
+        let assignedRole = 'user';
+        let displayName = user.email.split('@')[0];
+
+        if (!metaSnap.exists() || !metaSnap.data().adminUid) {
+          assignedRole = 'admin';
+          displayName = 'Equipo de FOREX META';
+          await setDoc(metaRef, {
+            adminUid: user.uid,
+            adminLabel: 'Equipo de FOREX META',
+            depositMethod: systemConfig.depositMethod,
+            depositAddress: systemConfig.depositAddress,
+            depositNote: systemConfig.depositNote,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        }
+
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email,
+          name: displayName,
+          role: assignedRole,
+          initialBalance: assignedRole === 'admin' ? 1000 : 0,
+          currentBalance: assignedRole === 'admin' ? 1000 : 0,
+          simCapital: 50,
+          simRate: 15,
+          simSteps: 10,
+          withdrawMethod: '',
+          withdrawAccount: '',
+          lastWithdrawAt: 0,
+          transactions: [],
+          createdAt: serverTimestamp()
+        });
+      }
+
+      unsubscribeUser = onSnapshot(userRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        userData = docSnap.data();
+        renderDashboard();
+      });
+    });
+
+    function renderDashboard() {
+      if (!userData) return;
+      const isAdmin = userData.role === 'admin';
+
+      if (isAdmin) {
+        roleBadge.textContent = 'Equipo de FOREX META';
+        roleBadge.classList.remove('hidden');
+        adminPanel.classList.remove('hidden');
+        adminActionButtons.classList.remove('hidden');
+        adminActionButtons.classList.add('flex');
+        userActionButtons.classList.add('hidden');
+        loadAllUsersForAdmin();
+        loadAllRequestsForAdmin();
+      } else {
+        roleBadge.classList.add('hidden');
+        adminPanel.classList.add('hidden');
+        adminActionButtons.classList.add('hidden');
+        userActionButtons.classList.remove('hidden');
+        userActionButtons.classList.add('flex');
+      }
+
+      const initial = Number(userData.initialBalance || 0);
+      const current = Number(userData.currentBalance || 0);
+      const profit = current - initial;
+      const pct = initial > 0 ? ((profit / initial) * 100) : 0;
+
+      document.getElementById('display-balance').textContent = formatUSD(current);
+      document.getElementById('display-initial').textContent = formatUSD(initial);
+
+      const profitEl = document.getElementById('display-profit');
+      profitEl.textContent = (profit >= 0 ? '+' : '') + formatUSD(profit);
+      profitEl.className = profit >= 0 ? 'text-up font-semibold' : 'text-down font-semibold';
+
+      const pnlBadge = document.getElementById('pnl-badge');
+      pnlBadge.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+      pnlBadge.className = pct >= 0
+        ? 'text-xs font-bold px-2 py-0.5 rounded bg-up text-up'
+        : 'text-xs font-bold px-2 py-0.5 rounded bg-down text-down';
+
+      // Simulator sliders (mínimo $50, 15% diario)
+      const rCap = document.getElementById('range-capital');
+      const rRate = document.getElementById('range-rate');
+      const rSteps = document.getElementById('range-steps');
+
+      rCap.value = Math.max(50, Number(userData.simCapital || current || 50));
+      rRate.value = 15;
+      rSteps.value = userData.simSteps || 10;
+      updateSimulatorChart();
+
+      // Transactions
+      const txs = Array.isArray(userData.transactions) ? [...userData.transactions].reverse() : [];
+      document.getElementById('tx-count').textContent = `${txs.length} registros`;
+      const txList = document.getElementById('tx-list');
+
+      if (txs.length === 0) {
+        txList.innerHTML = '<p class="py-6 text-center text-[#848E9C]">No hay movimientos registrados todavía.</p>';
+      } else {
+        txList.innerHTML = txs.map(tx => {
+          const isPositive = tx.type === 'profit' || tx.type === 'deposit';
+          const labelMap = {
+            profit: 'Ganancia (15%)',
+            deposit: 'Depósito',
+            loss: 'Pérdida',
+            withdraw: 'Retiro 24h'
+          };
+          const statusTag = tx.status
+            ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${tx.status === 'Aprobado' ? 'bg-up text-up' : 'bg-[#FCD535]/20 text-[#FCD535]'}">${tx.status}</span>`
+            : '';
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-semibold text-white">${labelMap[tx.type] || 'Movimiento'} ${statusTag} · <span class="text-[#848E9C] font-normal">${tx.note || 'Sin nota'}</span></p>
+                <p class="text-[11px] text-[#848E9C]">${tx.date || ''}</p>
+              </div>
+              <span class="font-bold ${isPositive ? 'text-up' : 'text-down'}">
+                ${isPositive ? '+' : '-'}${formatUSD(tx.amount)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Simulator Chart Logic (15% diario desde $50)
+    function updateSimulatorChart() {
+      const cap = Math.max(50, Number(document.getElementById('range-capital').value));
+      const rate = 15;
+      const steps = Number(document.getElementById('range-steps').value);
+
+      document.getElementById('lbl-sim-capital').textContent = formatUSD(cap);
+      document.getElementById('lbl-sim-rate').textContent = `${rate}%`;
+      document.getElementById('lbl-sim-steps').textContent = `${steps} días`;
+
+      const labels = ['Hoy'];
+      const values = [cap];
+      let running = cap;
+
+      for (let i = 1; i <= steps; i++) {
+        running = running * (1 + rate / 100);
+        labels.push(`Día ${i}`);
+        values.push(Number(running.toFixed(2)));
+      }
+
+      const finalVal = values[values.length - 1];
+      const profitVal = finalVal - cap;
+      const dailyFirst = cap * 0.15;
+
+      document.getElementById('sim-daily-val').textContent = `+${formatUSD(dailyFirst)}`;
+      document.getElementById('sim-profit-val').textContent = `+${formatUSD(profitVal)}`;
+      document.getElementById('sim-total-val').textContent = formatUSD(finalVal);
+      document.getElementById('sim-final-badge').textContent = `Meta: ${formatUSD(finalVal)}`;
+
+      const ctx = document.getElementById('growthChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Ganancia 15% Diario (USDT)',
+            data: values,
+            borderColor: '#FCD535',
+            backgroundColor: 'rgba(252, 213, 53, 0.12)',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointBackgroundColor: '#FCD535',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (context) => ` Saldo (15% diario): ${formatUSD(context.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(43, 49, 57, 0.4)' },
+              ticks: { color: '#848E9C', font: { size: 10 } }
+            },
+            y: {
+              grid: { color: 'rgba(43, 49, 57, 0.4)' },
+              ticks: {
+                color: '#848E9C',
+                font: { size: 10 },
+                callback: (v) => '$' + v.toLocaleString()
+              }
+            }
+          }
+        }
+      });
+    }
+
+    ['range-capital', 'range-rate', 'range-steps'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSimulatorChart);
+    });
+
+    async function saveSimulationParams() {
+      if (!currentUser) return;
+      try {
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          simCapital: Number(document.getElementById('range-capital').value),
+          simRate: 15,
+          simSteps: Number(document.getElementById('range-steps').value)
+        });
+        showToast('Proyección guardada en la nube.');
+      } catch (e) {
+        showToast('Error al guardar proyección.');
+      }
+    }
+
+    document.getElementById('btn-save-sim-user').addEventListener('click', saveSimulationParams);
+    document.getElementById('btn-save-sim-admin').addEventListener('click', saveSimulationParams);
+
+    // ==========================================
+    // USUARIO ESTÁNDAR: DEPÓSITO Y RETIRO 24H
+    // ==========================================
+    const modalDeposit = document.getElementById('modal-deposit');
+    const modalWithdraw = document.getElementById('modal-withdraw');
+
+    document.getElementById('btn-open-deposit').addEventListener('click', () => {
+      document.getElementById('view-deposit-method').textContent = systemConfig.depositMethod;
+      document.getElementById('view-deposit-address').textContent = systemConfig.depositAddress;
+      document.getElementById('view-deposit-note').textContent = systemConfig.depositNote;
+      modalDeposit.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-deposit').addEventListener('click', () => modalDeposit.classList.add('hidden'));
+
+    document.getElementById('btn-copy-address').addEventListener('click', () => {
+      navigator.clipboard.writeText(systemConfig.depositAddress);
+      showToast('Dirección de depósito copiada.');
+    });
+
+    document.getElementById('user-deposit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userData) return;
+
+      const amount = Number(document.getElementById('user-dep-amount').value);
+      const ref = document.getElementById('user-dep-ref').value.trim();
+
+      if (amount < 50) {
+        showToast('El depósito mínimo es de $50.00 USDT.');
+        return;
+      }
+
+      const dateStr = new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      const newTx = {
+        type: 'deposit',
+        amount,
+        status: 'En revisión',
+        note: `Ref: ${ref} (${systemConfig.depositMethod})`,
+        date: dateStr
+      };
+
+      try {
+        await addDoc(collection(db, 'requests'), {
+          type: 'deposit',
+          uid: currentUser.uid,
+          email: currentUser.email,
+          name: userData.name || currentUser.email,
+          amount,
+          reference: ref,
+          destination: `${systemConfig.depositMethod}: ${systemConfig.depositAddress}`,
+          status: 'Pendiente',
+          date: dateStr,
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          transactions: [...(userData.transactions || []), newTx]
+        });
+
+        document.getElementById('user-deposit-form').reset();
+        modalDeposit.classList.add('hidden');
+        showToast('Depósito reportado. Equipo de FOREX META lo acreditará pronto.');
+      } catch (err) {
+        showToast('Error al reportar depósito.');
+      }
+    });
+
+    // Abrir Modal Retiro
+    document.getElementById('btn-open-withdraw').addEventListener('click', () => {
+      if (!userData) return;
+      document.getElementById('user-wd-method').value = userData.withdrawMethod || '';
+      document.getElementById('user-wd-account').value = userData.withdrawAccount || '';
+      document.getElementById('wd-available-balance').textContent = formatUSD(userData.currentBalance || 0);
+
+      const lastWd = Number(userData.lastWithdrawAt || 0);
+      const now = Date.now();
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const notice = document.getElementById('wd-cooldown-notice');
+      const submitBtn = document.getElementById('btn-submit-withdraw');
+
+      if (lastWd > 0 && (now - lastWd) < cooldownMs) {
+        const remainingMs = cooldownMs - (now - lastWd);
+        const hrs = Math.floor(remainingMs / (1000 * 60 * 60));
+        const mins = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+        notice.textContent = `Ya realizaste un retiro hoy. Próximo retiro disponible en ${hrs}h ${mins}m.`;
+        notice.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50');
+      } else {
+        notice.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50');
+      }
+
+      modalWithdraw.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-withdraw').addEventListener('click', () => modalWithdraw.classList.add('hidden'));
+
+    // Guardar Cuenta de Retiro del Usuario
+    document.getElementById('user-withdraw-account-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const wdMethod = document.getElementById('user-wd-method').value.trim();
+      const wdAccount = document.getElementById('user-wd-account').value.trim();
+
+      try {
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          withdrawMethod: wdMethod,
+          withdrawAccount: wdAccount
+        });
+        showToast('Cuenta de retiro guardada correctamente.');
+      } catch (err) {
+        showToast('Error al guardar cuenta de retiro.');
+      }
+    });
+
+    // Solicitar Retiro Diario (Cada 24 horas)
+    document.getElementById('user-withdraw-request-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userData) return;
+
+      const wdMethod = (userData.withdrawMethod || document.getElementById('user-wd-method').value).trim();
+      const wdAccount = (userData.withdrawAccount || document.getElementById('user-wd-account').value).trim();
+
+      if (!wdMethod || !wdAccount) {
+        showToast('Primero guarda tu cuenta donde recibirás los retiros diarios.');
+        return;
+      }
+
+      const lastWd = Number(userData.lastWithdrawAt || 0);
+      const now = Date.now();
+      if (lastWd > 0 && (now - lastWd) < 24 * 60 * 60 * 1000) {
+        showToast('Solo puedes solicitar un retiro cada 24 horas.');
+        return;
+      }
+
+      const amount = Number(document.getElementById('user-wd-amount').value);
+      const currentBal = Number(userData.currentBalance || 0);
+
+      if (amount <= 0 || amount > currentBal) {
+        showToast('Saldo insuficiente para este retiro.');
+        return;
+      }
+
+      const dateStr = new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      const newTx = {
+        type: 'withdraw',
+        amount,
+        status: 'Procesando 24h',
+        note: `Destino: ${wdMethod} - ${wdAccount}`,
+        date: dateStr
+      };
+
+      try {
+        await addDoc(collection(db, 'requests'), {
+          type: 'withdraw',
+          uid: currentUser.uid,
+          email: currentUser.email,
+          name: userData.name || currentUser.email,
+          amount,
+          reference: 'Retiro diario 24h',
+          destination: `${wdMethod}: ${wdAccount}`,
+          status: 'Pendiente',
+          date: dateStr,
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          currentBalance: Number((currentBal - amount).toFixed(2)),
+          withdrawMethod: wdMethod,
+          withdrawAccount: wdAccount,
+          lastWithdrawAt: now,
+          transactions: [...(userData.transactions || []), newTx]
+        });
+
+        document.getElementById('user-withdraw-request-form').reset();
+        modalWithdraw.classList.add('hidden');
+        showToast('Solicitud de retiro enviada. Procesamiento cada 24h.');
+      } catch (err) {
+        showToast('Error al procesar el retiro.');
+      }
+    });
+
+    // ==========================================
+    // ADMIN: CONFIGURAR CUENTA DE DEPÓSITO
+    // ==========================================
+    document.getElementById('admin-deposit-config-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userData || userData.role !== 'admin') return;
+
+      const depositMethod = document.getElementById('cfg-deposit-method').value.trim();
+      const depositAddress = document.getElementById('cfg-deposit-address').value.trim();
+      const depositNote = document.getElementById('cfg-deposit-note').value.trim();
+
+      try {
+        await setDoc(doc(db, 'system', 'config'), {
+          depositMethod,
+          depositAddress,
+          depositNote,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('Cuenta oficial de depósitos actualizada para todos los usuarios.');
+      } catch (err) {
+        showToast('Error al guardar configuración de depósito.');
+      }
+    });
+
+    // Modal Transactions (Admin)
+    const modalTx = document.getElementById('modal-tx');
+    document.getElementById('btn-open-modal-tx').addEventListener('click', () => modalTx.classList.remove('hidden'));
+    document.getElementById('btn-close-modal-tx').addEventListener('click', () => modalTx.classList.add('hidden'));
+
+    document.getElementById('tx-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userData) return;
+
+      const type = document.getElementById('tx-type').value;
+      const amount = Number(document.getElementById('tx-amount').value);
+      const note = document.getElementById('tx-note').value.trim();
+
+      let newInitial = Number(userData.initialBalance || 0);
+      let newCurrent = Number(userData.currentBalance || 0);
+
+      if (type === 'deposit') {
+        newInitial += amount;
+        newCurrent += amount;
+      } else if (type === 'profit') {
+        newCurrent += amount;
+      } else if (type === 'loss' || type === 'withdraw') {
+        newCurrent = Math.max(0, newCurrent - amount);
+      }
+
+      const newTx = {
+        type,
+        amount,
+        note: note || 'Registro administrativo',
+        date: new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
+      };
+
+      try {
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          initialBalance: newInitial,
+          currentBalance: newCurrent,
+          transactions: [...(userData.transactions || []), newTx]
+        });
+        document.getElementById('tx-form').reset();
+        modalTx.classList.add('hidden');
+        showToast('Movimiento registrado correctamente.');
+      } catch (err) {
+        showToast('Error al registrar movimiento.');
+      }
+    });
+
+    // Admin: Load All Users
+    async function loadAllUsersForAdmin() {
+      try {
+        const querySnap = await getDocs(collection(db, 'users'));
+        const tbody = document.getElementById('admin-users-table');
+        document.getElementById('admin-users-count').textContent = `${querySnap.size} usuarios`;
+
+        if (querySnap.empty) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-[#848E9C]">Sin usuarios registrados.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        querySnap.forEach((docItem) => {
+          const u = docItem.data();
+          const wdInfo = u.withdrawAccount
+            ? `<span class="text-white font-medium">${u.withdrawMethod || ''}</span><br><span class="text-[11px] text-[#FCD535] font-mono">${u.withdrawAccount}</span>`
+            : '<span class="text-[#848E9C] italic">Sin registrar</span>';
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#2B3139]/40';
+          tr.innerHTML = `
+            <td class="py-3 px-2">
+              <div class="font-semibold text-white">${u.role === 'admin' ? 'Equipo de FOREX META' : (u.name || 'Usuario')}</div>
+              <div class="text-[11px] text-[#848E9C]">${u.email || ''}</div>
+            </td>
+            <td class="py-3 px-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-[#FCD535]/20 text-[#FCD535]' : 'bg-[#2B3139] text-[#EAECEF]'}">
+                ${u.role === 'admin' ? 'Equipo de FOREX META' : 'Cliente'}
+              </span>
+            </td>
+            <td class="py-3 px-2">${wdInfo}</td>
+            <td class="py-3 px-2 text-right text-[#EAECEF]">${formatUSD(u.initialBalance)}</td>
+            <td class="py-3 px-2 text-right font-bold text-up">${formatUSD(u.currentBalance)}</td>
+            <td class="py-3 px-2 text-right">
+              <button class="btn-edit-user text-[#FCD535] hover:underline font-semibold" data-uid="${u.uid}" data-email="${u.email}" data-init="${u.initialBalance || 0}" data-curr="${u.currentBalance || 0}">
+                Editar
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.querySelectorAll('.btn-edit-user').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('edit-user-uid').value = btn.dataset.uid;
+            document.getElementById('edit-user-label').textContent = btn.dataset.email;
+            document.getElementById('edit-initial-balance').value = btn.dataset.init;
+            document.getElementById('edit-current-balance').value = btn.dataset.curr;
+            document.getElementById('modal-admin-edit').classList.remove('hidden');
+          });
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Admin: Load Requests (Deposits & Withdrawals)
+    async function loadAllRequestsForAdmin() {
+      try {
+        const reqSnap = await getDocs(collection(db, 'requests'));
+        const listEl = document.getElementById('admin-requests-list');
+        document.getElementById('admin-requests-count').textContent = `${reqSnap.size} solicitudes`;
+
+        if (reqSnap.empty) {
+          listEl.innerHTML = '<p class="py-4 text-center text-[#848E9C]">No hay solicitudes registradas aún.</p>';
+          return;
+        }
+
+        const items = [];
+        reqSnap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.reverse();
+
+        listEl.innerHTML = items.map(r => {
+          const isDep = r.type === 'deposit';
+          return `
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isDep ? 'bg-up text-up' : 'bg-[#FCD535]/20 text-[#FCD535]'}">
+                    ${isDep ? 'DEPÓSITO' : 'RETIRO 24H'}
+                  </span>
+                  <span class="font-bold text-white">${r.email}</span>
+                  <span class="text-[11px] text-[#848E9C]">· ${r.date || ''}</span>
+                </div>
+                <p class="text-[11px] text-[#848E9C] mt-1">
+                  Detalle: <span class="text-[#EAECEF]">${r.destination || ''}</span> · Ref: <span class="text-[#FCD535]">${r.reference || ''}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-extrabold text-sm ${isDep ? 'text-up' : 'text-white'}">${formatUSD(r.amount)}</span>
+                ${r.status === 'Pendiente'
+                  ? `<button class="btn-approve-req px-3 py-1.5 rounded-lg bg-[#FCD535] text-[#0B0E11] font-bold text-[11px]" data-id="${r.id}" data-uid="${r.uid}" data-type="${r.type}" data-amount="${r.amount}">Aprobar</button>`
+                  : `<span class="text-[11px] font-semibold text-up">✓ ${r.status}</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.btn-approve-req').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const reqId = btn.dataset.id;
+            const targetUid = btn.dataset.uid;
+            const reqType = btn.dataset.type;
+            const amount = Number(btn.dataset.amount);
+
+            try {
+              await updateDoc(doc(db, 'requests', reqId), { status: 'Aprobado' });
+              if (reqType === 'deposit') {
+                const uRef = doc(db, 'users', targetUid);
+                const uSnap = await getDoc(uRef);
+                if (uSnap.exists()) {
+                  const uData = uSnap.data();
+                  await updateDoc(uRef, {
+                    initialBalance: Number(uData.initialBalance || 0) + amount,
+                    currentBalance: Number(uData.currentBalance || 0) + amount
+                  });
+                }
+              }
+              showToast('Solicitud aprobada y saldo actualizado.');
+              loadAllRequestsForAdmin();
+              loadAllUsersForAdmin();
+            } catch (err) {
+              showToast('Error al aprobar solicitud.');
+            }
+          });
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Admin Edit Modal
+    document.getElementById('btn-close-admin-edit').addEventListener('click', () => {
+      document.getElementById('modal-admin-edit').classList.add('hidden');
+    });
+
+    document.getElementById('admin-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetUid = document.getElementById('edit-user-uid').value;
+      const newInit = Number(document.getElementById('edit-initial-balance').value);
+      const newCurr = Number(document.getElementById('edit-current-balance').value);
+
+      try {
+        await updateDoc(doc(db, 'users', targetUid), {
+          initialBalance: newInit,
+          currentBalance: newCurr
+        });
+        document.getElementById('modal-admin-edit').classList.add('hidden');
+        showToast('Saldos de usuario actualizados.');
+        loadAllUsersForAdmin();
+      } catch (err) {
+        showToast('No se pudo actualizar el saldo.');
+      }
+    });
+  </script>
+</body>
+</html>
